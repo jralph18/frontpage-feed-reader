@@ -1,14 +1,37 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import {
+  Charis_SIL,
+  Fira_Mono,
+  Gelasio,
+  Inter,
+  JetBrains_Mono,
+} from "next/font/google";
+import "./styles/globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const charisSIL = Charis_SIL({
+  variable: "--font-charis-sil",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+});
+
+const firaMono = Fira_Mono({
+  variable: "--font-fira-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+});
+
+const gelasio = Gelasio({
+  variable: "--font-gelasio",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+const jetBrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
 
@@ -25,7 +48,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${charisSIL.variable} ${firaMono.variable} ${gelasio.variable} ${inter.variable} ${jetBrainsMono.variable} antialiased`}
       >
         {children}
       </body>
