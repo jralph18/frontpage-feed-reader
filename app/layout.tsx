@@ -7,6 +7,8 @@ import {
   JetBrains_Mono,
 } from "next/font/google";
 import "./styles/globals.css";
+import Sidebar from "./components/Sidebar";
+import Navbar from "./components/Navbar";
 
 const charisSIL = Charis_SIL({
   variable: "--font-charis-sil",
@@ -50,7 +52,11 @@ export default function RootLayout({
       <body
         className={`${charisSIL.variable} ${firaMono.variable} ${gelasio.variable} ${inter.variable} ${jetBrainsMono.variable} antialiased`}
       >
-        {children}
+        <Navbar />
+        <div className="flex h-full w-screen">
+          <Sidebar />
+          {children}
+        </div>
       </body>
     </html>
   );
