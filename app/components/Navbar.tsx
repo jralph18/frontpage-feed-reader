@@ -1,6 +1,6 @@
 const Navbar = () => {
   return (
-    <nav className="bg-bg-primary text-white p-4">
+    <nav className="bg-bg-primary text-white p-4 border-b border-border">
       <div className="container mx-auto flex justify-between items-center">
         <div className="text-lg font-bold">MyApp</div>
         <div>
