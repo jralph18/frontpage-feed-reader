@@ -46,6 +46,7 @@ export async function POST(req: any) {
     }
 
     return Response.json({
+      id: crypto.randomUUID(), // TODO: generate consistent ID based on feed URL or content
       title: feed.title,
       link: feed.link,
       description: feed.description,
@@ -55,4 +56,8 @@ export async function POST(req: any) {
   } catch (err) {
     return Response.json({ error: "Failed to parse feed" }, { status: 500 });
   }
+}
+
+export async function PUT(req: any) {
+  return new Response("Success", { status: 200 });
 }
