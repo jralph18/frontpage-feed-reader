@@ -1,46 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FeedValidationResult } from "../api/feed/types";
 import Feed from "./Feed";
 
-const initialFeeds: FeedValidationResult[] = [
-  {
-    id: "1",
-    title: "The Cloudflare Blog",
-    description:
-      "Get the latest news on how products at Cloudflare are built, technologies used, and join the teams helping to build a better Internet.",
-    icon: "https://blog.cloudflare.com/favicon.png",
-  },
-  {
-    id: "2",
-    title: "Stack Overflow Blog",
-    description:
-      "Essays, opinions, and advice on the act of computer programming from Stack Overflow.",
-    icon: "https://www.google.com/s2/favicons?domain=stackoverflow.blog&sz=64",
-  },
-  {
-    id: "3",
-    title: "BBC News",
-    description:
-      "The latest news from the BBC. The best place to find breaking news, video, and feature stories from around the world.",
-    icon: "https://news.bbcimg.co.uk/nol/shared/img/bbc_news_120x60.gif",
-  },
-];
-
 const Articles = () => {
-  const [feeds, setFeeds] = useState<FeedValidationResult[]>(initialFeeds);
+  const [feeds, setFeeds] = useState<FeedValidationResult[]>([]);
   const [urlInput, setUrlInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [editingFeed, setEditingFeed] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchFeeds = async () => {
+      try {
+        const res = await fetch("/api/feed", {
+          method: "GET",
+        });
+        const data = await res.json();
+        if (res.ok) {
+          setFeeds(data);
+        } else {
+          setError("Failed to load feeds");
+        }
+      } catch (err) {
+        setError("Failed to load feeds");
+      }
+    };
+    fetchFeeds();
+  }, []);
 
   const handleAddFeed = async () => {
     setLoading(true);
     const res = await fetch("/api/feed", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: urlInput }),
+      body: JSON.stringify({ feedUrl: urlInput }),
     });
 
     const data = await res.json();
@@ -64,9 +59,23 @@ const Articles = () => {
     setFeeds(editedFeeds);
   };
 
-  const handleDeleteFeed = (id: string) => {
-    const filteredFeeds = feeds.filter((feed) => feed.id !== id);
-    setFeeds(filteredFeeds);
+  const handleDeleteFeed = async (id: string) => {
+    try {
+      const res = await fetch("/api/feed", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ feedId: id }),
+      });
+
+      if (res.ok) {
+        setError(null);
+        const filteredFeeds = feeds.filter((feed) => feed.id !== id);
+        setFeeds(filteredFeeds);
+      }
+    } catch (err) {
+      setError("Failed to delete feed");
+      return;
+    }
   };
 
   return (
