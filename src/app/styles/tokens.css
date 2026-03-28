@@ -75,14 +75,14 @@
     0 4px 6px -4px rgba(0, 0, 0, 0.04);
 
   /* Layout */
-  --sidebar-width: 260px;
+  --sidebar-width: 240px;
   --content-max-width: 720px;
   --feed-max-width: 960px;
   --page-max-width: 1280px;
 }
 
 /* Dark Mode */
-@media (prefers-color-scheme: dark) {
+/* @media (prefers-color-scheme: dark) {
   :root {
     --color-bg-primary: #0d1117;
     --color-bg-secondary: #161b22;
@@ -111,4 +111,4 @@
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5),
       0 4px 6px -4px rgba(0, 0, 0, 0.3);
   }
-}
+} */

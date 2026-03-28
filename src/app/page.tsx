@@ -1,16 +1,11 @@
-import Image from "next/image";
-import Feed from "./components/Feed";
-import Articles from "./components/Articles";
+import Feed from "@/src/app/components/Feed";
 
-export default function Home() {
+export default async function Home() {
   return (
-    <div className="flex min-h-screen flex-1">
-      <main className="flex min-h-screen flex-1">
-        <div className="flex-1 h-full bg-bg-primary text-text-primary">
-          <h1>Feed</h1>
-          <Articles />
-        </div>
-      </main>
-    </div>
+    <main className="flex h-full flex-1 ml-(--sidebar-width)">
+      <div className="flex-1 h-full bg-bg-primary text-text-primary">
+        <Feed />
+      </div>
+    </main>
   );
 }

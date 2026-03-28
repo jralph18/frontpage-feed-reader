@@ -1,87 +1,125 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { FeedValidationResult } from "../api/feed/types";
+import FeedCard from "./FeedCard";
 
-interface FeedProps {
-  id: string;
-  title: string;
-  description?: string;
-  icon?: string;
-  isEditing: boolean;
-  setIsEditing: (id: string | null) => void;
-  editFeed: (id: string, newTitle: string) => void;
-  deleteFeed: (id: string) => void;
-}
+const Feed = () => {
+  const [feeds, setFeeds] = useState<FeedValidationResult[]>([]);
+  const [urlInput, setUrlInput] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [editingFeed, setEditingFeed] = useState<string | null>(null);
 
-const Feed = ({
-  id,
-  title,
-  description,
-  icon,
-  isEditing,
-  setIsEditing,
-  editFeed,
-  deleteFeed,
-}: FeedProps) => {
-  const [editedTitle, setEditedTitle] = useState(title);
-
-  // const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   setEditedTitle(e.target.value);
-  // };
-
-  const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      const trimmedTitle = editedTitle.trim();
-      if (trimmedTitle === "" || trimmedTitle === title) {
-        setEditedTitle(title);
-      } else if (trimmedTitle !== title) {
-        editFeed(id, trimmedTitle);
+  useEffect(() => {
+    const fetchFeeds = async () => {
+      try {
+        const res = await fetch("/api/feed", {
+          method: "GET",
+        });
+        const data = await res.json();
+        if (res.ok) {
+          setFeeds(data);
+        } else {
+          setError("Failed to load feeds");
+        }
+      } catch (err) {
+        setError("Failed to load feeds");
       }
-      setIsEditing(null);
-    } else if (e.key === "Escape") {
-      setEditedTitle(title);
-      setIsEditing(null);
+    };
+    fetchFeeds();
+  }, []);
+
+  const handleAddFeed = async () => {
+    setLoading(true);
+    const res = await fetch("/api/feed", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ feedUrl: urlInput }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || "Failed to validate feed");
+    } else {
+      setError(null);
+      setFeeds((prev) => [...prev, data]);
+      setUrlInput("");
+    }
+    setLoading(false);
+  };
+
+  const handleEditFeed = (id: string, newTitle: string) => {
+    const editedFeeds = feeds.map((feed) => {
+      if (id === feed.id) {
+        return { ...feed, title: newTitle };
+      }
+      return feed;
+    });
+    setFeeds(editedFeeds);
+  };
+
+  const handleDeleteFeed = async (id: string) => {
+    try {
+      const res = await fetch("/api/feed", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ feedId: id }),
+      });
+
+      if (res.ok) {
+        setError(null);
+        const filteredFeeds = feeds.filter((feed) => feed.id !== id);
+        setFeeds(filteredFeeds);
+      }
+    } catch (err) {
+      setError("Failed to delete feed");
+      return;
     }
   };
 
   return (
-    <>
-      <div className="flex items-center gap-2">
-        {icon && (
-          <img src={icon} alt={`${title} icon`} className="w-6 h-6 rounded" />
-        )}
-        <h2>
-          {isEditing ? (
-            <input
-              type="text"
-              autoFocus
-              placeholder={title}
-              onKeyDown={handleKeyDown}
-              value={editedTitle}
-              onChange={(e) => setEditedTitle(e.target.value)}
-              className="border"
-            ></input>
-          ) : (
-            title
-          )}
-        </h2>
-        <div className="flex gap-2">
-          <button
-            className="ml-auto text-sm cursor-pointer border border-gray-400 rounded px-2 py-1 hover:bg-gray-200"
-            onClick={setIsEditing.bind(null, id)}
-          >
-            Edit Title
-          </button>
-          <button
-            className="ml-auto text-sm cursor-pointer border border-gray-400 rounded px-2 py-1 hover:bg-gray-200"
-            onClick={deleteFeed.bind(null, id)}
-          >
-            Delete
-          </button>
-        </div>
+    <div className="flex flex-col overflow-hidden">
+      <div className="border-border border-b p-6 flex items-center gap-4">
+        <input
+          value={urlInput}
+          onChange={(e) => setUrlInput(e.target.value)}
+          type="text"
+          placeholder="Enter feed URL"
+          className="border border-border p-2 w-1/2 rounded-lg bg-bg-secondary"
+        />
+        <button
+          className="text-text-secondary px-4 py-2 cursor-pointer border border-border rounded-lg hover:bg-gray-200"
+          onClick={handleAddFeed}
+          disabled={loading}
+        >
+          {loading ? "Validating..." : "Add Feed"}
+        </button>
+        {error && <p className="text-red-500 mt-2">{error}</p>}
       </div>
-      <p>{description || "No feed description"}</p>
-    </>
+      <section className="overflow-auto">
+        <h1 className="mt-4 ml-4 uppercase text-sm font-semibold text-text-secondary">
+          All Feeds
+        </h1>
+        {feeds.length === 0 && <p>No feeds added yet.</p>}
+        <ul className="flex flex-col overflow-auto">
+          {feeds?.map((feed) => (
+            <li key={feed.id} className="flex flex-col gap-4">
+              <FeedCard
+                id={feed.id}
+                title={feed.title}
+                description={feed.description}
+                icon={feed.icon}
+                isEditing={editingFeed === feed.id}
+                setIsEditing={setEditingFeed}
+                editFeed={handleEditFeed}
+                deleteFeed={handleDeleteFeed}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 };
 

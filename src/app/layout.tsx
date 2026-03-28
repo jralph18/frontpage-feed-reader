@@ -50,13 +50,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${charisSIL.variable} ${firaMono.variable} ${gelasio.variable} ${inter.variable} ${jetBrainsMono.variable} antialiased`}
+        className={`h-screen ${charisSIL.variable} ${firaMono.variable} ${gelasio.variable} ${inter.variable} ${jetBrainsMono.variable} antialiased`}
       >
         <Navbar />
-        <div className="flex h-full w-screen">
-          <Sidebar />
-          {children}
-        </div>
+        <Sidebar />
+        {children}
       </body>
     </html>
   );
