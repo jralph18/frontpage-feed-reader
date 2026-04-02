@@ -6,6 +6,8 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { InferSelectModel } from "drizzle-orm";
+import { FeedCategory } from "@/src/lib/definitions";
 
 export const feedsTable = pgTable(
   "feeds",
@@ -17,6 +19,10 @@ export const feedsTable = pgTable(
     siteUrl: text("siteUrl"),
     description: text("description"),
     icon: text("icon"),
+    category: text("category")
+      .notNull()
+      .default("Uncategorized")
+      .$type<FeedCategory>(),
 
     isActive: boolean("isActive").notNull().default(true),
 
@@ -29,6 +35,9 @@ export const feedsTable = pgTable(
   },
   (t) => [uniqueIndex("feeds_feed_url_unique_idx").on(t.feedUrl)]
 );
+
+// Type for SELECT results (contains all columns)
+export type FeedSubscription = InferSelectModel<typeof feedsTable>;
 
 // TODO: add articles table
 // export const articlesTable = pgTable("articles", {

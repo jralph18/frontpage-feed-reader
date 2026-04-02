@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import ReactDOM from "react-dom";
+import { Pencil, Trash2, EllipsisVertical } from "lucide-react";
+import CategoryTag from "@/src/app/components/CategoryTag";
+import { FeedSubscription } from "@/src/db/schema";
+import Portal from "./Portal";
 
 interface FeedCardProps {
-  id: string;
-  title: string;
-  description?: string;
-  icon?: string;
+  feed: FeedSubscription;
   isEditing: boolean;
   setIsEditing: (id: string | null) => void;
   editFeed: (id: string, newTitle: string) => void;
@@ -15,16 +16,16 @@ interface FeedCardProps {
 }
 
 const FeedCard = ({
-  id,
-  title,
-  description,
-  icon,
+  feed,
   isEditing,
   setIsEditing,
   editFeed,
   deleteFeed,
 }: FeedCardProps) => {
+  const { id, title, description, icon, category } = feed;
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [editedTitle, setEditedTitle] = useState(title);
+  const [menuLocation, setMenuLocation] = useState({ x: 0, y: 0 });
 
   // const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
   //   setEditedTitle(e.target.value);
@@ -43,6 +44,13 @@ const FeedCard = ({
       setEditedTitle(title);
       setIsEditing(null);
     }
+  };
+
+  const handleMenuClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    // Calculate menu position based on click coordinates
+    setMenuLocation({ x: e.clientX, y: e.clientY });
+    setIsMenuOpen((prev) => !prev);
   };
 
   return (
@@ -71,22 +79,55 @@ const FeedCard = ({
         </h2>
         <div className="flex gap-1">
           <button
-            className="ml-auto text-sm cursor-pointer border border-gray-400 rounded-full py-1 px-2 hover:bg-gray-200"
-            onClick={setIsEditing.bind(null, id)}
+            className="text-text-secondary cursor-pointer hover:bg-bg-tertiary p-1 rounded-full"
+            onClick={handleMenuClick}
           >
-            <Pencil size={12} />
-          </button>
-          <button
-            className="ml-auto text-sm cursor-pointer border border-gray-400 rounded-full px-2 py-1 hover:bg-gray-200"
-            onClick={deleteFeed.bind(null, id)}
-          >
-            <Trash2 size={12} />
+            <EllipsisVertical size={16} />
           </button>
         </div>
       </div>
       <p className="text-text-secondary text-sm">
         {description || "No feed description"}
       </p>
+      <CategoryTag category={category} />
+      {isMenuOpen && (
+        <Portal>
+          <div
+            className="fixed inset-0 z-20"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <div
+              className="absolute bg-bg-primary border border-border rounded shadow-lg p-2 flex flex-col gap-2"
+              style={{
+                top: menuLocation.y + "px",
+                left: menuLocation.x + "px",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                className="flex items-center gap-1 text-sm text-text-secondary hover:bg-bg-secondary p-1 rounded"
+                onClick={() => {
+                  setIsEditing(id);
+                  setIsMenuOpen(false);
+                }}
+              >
+                <Pencil size={14} />
+                Edit
+              </button>
+              <button
+                className="flex items-center gap-1 text-sm text-red-500 hover:bg-red-100 p-1 rounded"
+                onClick={() => {
+                  deleteFeed(id);
+                  setIsMenuOpen(false);
+                }}
+              >
+                <Trash2 size={14} />
+                Delete
+              </button>
+            </div>
+          </div>
+        </Portal>
+      )}
     </div>
   );
 };

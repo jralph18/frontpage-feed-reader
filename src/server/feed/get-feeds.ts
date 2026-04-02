@@ -1,7 +1,7 @@
 import { db } from "@/src/db";
-import { feedsTable } from "@/src/db/schema";
+import { feedsTable, FeedSubscription } from "@/src/db/schema";
 
-export async function getAllFeeds() {
+export async function getAllFeeds(): Promise<FeedSubscription[]> {
   const feeds = await db.select().from(feedsTable);
   return feeds;
 }

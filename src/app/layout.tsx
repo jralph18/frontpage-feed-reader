@@ -55,6 +55,7 @@ export default function RootLayout({
         <Navbar />
         <Sidebar />
         {children}
+        <div id="portal-root"></div>
       </body>
     </html>
   );

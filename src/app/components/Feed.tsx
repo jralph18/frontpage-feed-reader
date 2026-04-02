@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { FeedValidationResult } from "../api/feed/types";
 import FeedCard from "./FeedCard";
+import { FeedSubscription } from "@/src/db/schema";
 
 const Feed = () => {
-  const [feeds, setFeeds] = useState<FeedValidationResult[]>([]);
+  const [feeds, setFeeds] = useState<FeedSubscription[]>([]);
   const [urlInput, setUrlInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -106,10 +106,7 @@ const Feed = () => {
           {feeds?.map((feed) => (
             <li key={feed.id} className="flex flex-col gap-4">
               <FeedCard
-                id={feed.id}
-                title={feed.title}
-                description={feed.description}
-                icon={feed.icon}
+                feed={feed}
                 isEditing={editingFeed === feed.id}
                 setIsEditing={setEditingFeed}
                 editFeed={handleEditFeed}
