@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import ReactDOM from "react-dom";
+import {
+  useFloating,
+  autoUpdate,
+  offset,
+  flip,
+  shift,
+} from "@floating-ui/react";
 import { Pencil, Trash2, EllipsisVertical } from "lucide-react";
 import CategoryTag from "@/src/app/components/CategoryTag";
 import { FeedSubscription } from "@/src/db/schema";
@@ -25,11 +31,10 @@ const FeedCard = ({
   const { id, title, description, icon, category } = feed;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [editedTitle, setEditedTitle] = useState(title);
-  const [menuLocation, setMenuLocation] = useState({ x: 0, y: 0 });
-
-  // const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   setEditedTitle(e.target.value);
-  // };
+  const { refs, floatingStyles } = useFloating({
+    middleware: [offset({ crossAxis: 40 }), flip(), shift()],
+    whileElementsMounted: autoUpdate,
+  });
 
   const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
@@ -48,8 +53,6 @@ const FeedCard = ({
 
   const handleMenuClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    // Calculate menu position based on click coordinates
-    setMenuLocation({ x: e.clientX, y: e.clientY });
     setIsMenuOpen((prev) => !prev);
   };
 
@@ -81,6 +84,7 @@ const FeedCard = ({
           <button
             className="text-text-secondary cursor-pointer hover:bg-bg-tertiary p-1 rounded-full"
             onClick={handleMenuClick}
+            ref={refs.setReference}
           >
             <EllipsisVertical size={16} />
           </button>
@@ -97,12 +101,10 @@ const FeedCard = ({
             onClick={() => setIsMenuOpen(false)}
           >
             <div
-              className="absolute bg-bg-primary border border-border rounded shadow-lg p-2 flex flex-col gap-2"
-              style={{
-                top: menuLocation.y + "px",
-                left: menuLocation.x + "px",
-              }}
+              className="bg-bg-primary border border-border rounded shadow-lg p-2 flex flex-col gap-2"
               onClick={(e) => e.stopPropagation()}
+              ref={refs.setFloating}
+              style={floatingStyles}
             >
               <button
                 className="flex items-center gap-1 text-sm text-text-secondary hover:bg-bg-secondary p-1 rounded"
