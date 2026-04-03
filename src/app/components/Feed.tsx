@@ -33,22 +33,29 @@ const Feed = () => {
   }, []);
 
   const handleAddFeed = async () => {
+    setError(null);
     setLoading(true);
-    const res = await fetch("/api/feed", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ feedUrl: urlInput }),
-    });
 
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Failed to validate feed");
-    } else {
-      setError(null);
+    try {
+      const res = await fetch("/api/feed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ feedUrl: urlInput }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP error! Status: ${res.status}`);
+      }
+
+      const data = await res.json();
       setFeeds((prev) => [...prev, data]);
       setUrlInput("");
+    } catch (err) {
+      console.error("Error adding feed:", err);
+      setError("Failed to add feed");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleDeleteFeed = async (id: string) => {
@@ -59,14 +66,16 @@ const Feed = () => {
         body: JSON.stringify({ feedId: id }),
       });
 
-      if (res.ok) {
-        setError(null);
-        const filteredFeeds = feeds.filter((feed) => feed.id !== id);
-        setFeeds(filteredFeeds);
+      if (!res.ok) {
+        throw new Error(`HTTP error! Status: ${res.status}`);
       }
+
+      setError(null);
+      const filteredFeeds = feeds.filter((feed) => feed.id !== id);
+      setFeeds(filteredFeeds);
     } catch (err) {
+      console.error("Error deleting feed:", err);
       setError("Failed to delete feed");
-      return;
     }
   };
 
@@ -87,21 +96,24 @@ const Feed = () => {
         body: JSON.stringify(formJson),
       });
 
-      if (res.ok) {
-        const updatedFeed = await res.json();
-        const editedFeeds = feeds.map((feed) => {
-          if (updatedFeed.id === feed.id) {
-            return { ...updatedFeed };
-          }
-          return feed;
-        });
-        setFeeds(editedFeeds);
+      if (!res.ok) {
+        throw new Error(`HTTP error! Status: ${res.status}`);
       }
+
+      const updatedFeed = await res.json();
+      const editedFeeds = feeds.map((feed) => {
+        if (updatedFeed.id === feed.id) {
+          return { ...updatedFeed };
+        }
+        return feed;
+      });
+      setFeeds(editedFeeds);
     } catch (err) {
+      console.error("Error editing feed:", err);
       setError("Failed to edit feed");
-      return;
+    } finally {
+      setEditingFeed(null);
     }
-    setEditingFeed(null);
   };
 
   return (
