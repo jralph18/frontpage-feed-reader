@@ -3,13 +3,15 @@
 import { useState, useEffect } from "react";
 import FeedCard from "./FeedCard";
 import { FeedSubscription } from "@/src/db/schema";
+import Portal from "./Portal";
+import EditFeedModal from "./EditFeedModal";
 
 const Feed = () => {
   const [feeds, setFeeds] = useState<FeedSubscription[]>([]);
   const [urlInput, setUrlInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [editingFeed, setEditingFeed] = useState<string | null>(null);
+  const [editingFeed, setEditingFeed] = useState<FeedSubscription | null>(null);
 
   useEffect(() => {
     const fetchFeeds = async () => {
@@ -49,16 +51,6 @@ const Feed = () => {
     setLoading(false);
   };
 
-  const handleEditFeed = (id: string, newTitle: string) => {
-    const editedFeeds = feeds.map((feed) => {
-      if (id === feed.id) {
-        return { ...feed, title: newTitle };
-      }
-      return feed;
-    });
-    setFeeds(editedFeeds);
-  };
-
   const handleDeleteFeed = async (id: string) => {
     try {
       const res = await fetch("/api/feed", {
@@ -76,6 +68,40 @@ const Feed = () => {
       setError("Failed to delete feed");
       return;
     }
+  };
+
+  const handleEditModalSubmit = async (
+    e: React.SubmitEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const formJson = {
+      feedId: editingFeed!.id,
+      updatedFields: Object.fromEntries(formData),
+    };
+
+    try {
+      const res = await fetch("/api/feed", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formJson),
+      });
+
+      if (res.ok) {
+        const updatedFeed = await res.json();
+        const editedFeeds = feeds.map((feed) => {
+          if (updatedFeed.id === feed.id) {
+            return { ...updatedFeed };
+          }
+          return feed;
+        });
+        setFeeds(editedFeeds);
+      }
+    } catch (err) {
+      setError("Failed to edit feed");
+      return;
+    }
+    setEditingFeed(null);
   };
 
   return (
@@ -107,15 +133,23 @@ const Feed = () => {
             <li key={feed.id} className="flex flex-col gap-4">
               <FeedCard
                 feed={feed}
-                isEditing={editingFeed === feed.id}
                 setIsEditing={setEditingFeed}
-                editFeed={handleEditFeed}
                 deleteFeed={handleDeleteFeed}
               />
             </li>
           ))}
+          ;
         </ul>
       </section>
+      {editingFeed && (
+        <Portal>
+          <EditFeedModal
+            feed={editingFeed}
+            closeModal={() => setEditingFeed(null)}
+            submitHandler={handleEditModalSubmit}
+          />
+        </Portal>
+      )}
     </div>
   );
 };

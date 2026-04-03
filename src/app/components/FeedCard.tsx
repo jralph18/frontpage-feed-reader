@@ -15,41 +15,32 @@ import Portal from "./Portal";
 
 interface FeedCardProps {
   feed: FeedSubscription;
-  isEditing: boolean;
-  setIsEditing: (id: string | null) => void;
-  editFeed: (id: string, newTitle: string) => void;
+  setIsEditing: (feed: FeedSubscription | null) => void;
   deleteFeed: (id: string) => void;
 }
 
-const FeedCard = ({
-  feed,
-  isEditing,
-  setIsEditing,
-  editFeed,
-  deleteFeed,
-}: FeedCardProps) => {
+const FeedCard = ({ feed, setIsEditing, deleteFeed }: FeedCardProps) => {
   const { id, title, description, icon, category } = feed;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [editedTitle, setEditedTitle] = useState(title);
   const { refs, floatingStyles } = useFloating({
     middleware: [offset({ crossAxis: 40 }), flip(), shift()],
     whileElementsMounted: autoUpdate,
   });
 
-  const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      const trimmedTitle = editedTitle.trim();
-      if (trimmedTitle === "" || trimmedTitle === title) {
-        setEditedTitle(title);
-      } else if (trimmedTitle !== title) {
-        editFeed(id, trimmedTitle);
-      }
-      setIsEditing(null);
-    } else if (e.key === "Escape") {
-      setEditedTitle(title);
-      setIsEditing(null);
-    }
-  };
+  // const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+  //   if (e.key === "Enter") {
+  //     const trimmedTitle = editedTitle.trim();
+  //     if (trimmedTitle === "" || trimmedTitle === title) {
+  //       setEditedTitle(title);
+  //     } else if (trimmedTitle !== title) {
+  //       editFeed(id, trimmedTitle);
+  //     }
+  //     setIsEditing(null);
+  //   } else if (e.key === "Escape") {
+  //     setEditedTitle(title);
+  //     setIsEditing(null);
+  //   }
+  // };
 
   const handleMenuClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -64,22 +55,8 @@ const FeedCard = ({
         )}
         <h4 className="text-xs text-text-tertiary font-semibold">{title}</h4>
       </div>
-      <div className="flex items-center gap-4">
-        <h2 className="text-base font-semibold">
-          {isEditing ? (
-            <input
-              type="text"
-              autoFocus
-              placeholder={title}
-              onKeyDown={handleKeyDown}
-              value={editedTitle}
-              onChange={(e) => setEditedTitle(e.target.value)}
-              className="border"
-            ></input>
-          ) : (
-            title
-          )}
-        </h2>
+      <div className="flex items-center gap-2">
+        <h2 className="text-base font-semibold">{title}</h2>
         <div className="flex gap-1">
           <button
             className="text-text-secondary cursor-pointer hover:bg-bg-tertiary p-1 rounded-full"
@@ -109,7 +86,7 @@ const FeedCard = ({
               <button
                 className="flex items-center gap-1 text-sm text-text-secondary hover:bg-bg-secondary p-1 rounded"
                 onClick={() => {
-                  setIsEditing(id);
+                  setIsEditing(feed);
                   setIsMenuOpen(false);
                 }}
               >
