@@ -2,14 +2,24 @@
 
 import { useState, useEffect } from "react";
 import FeedCard from "./FeedCard";
-import { FeedSubscription } from "@/src/db/schema";
+import { FeedSubscription } from "@/db/schema";
 import Portal from "./Portal";
 import EditFeedModal from "./EditFeedModal";
+import {
+  Alert,
+  AlertTitle,
+  AlertDescription,
+  AlertAction,
+} from "@/components/ui/alert";
+import { X } from "lucide-react";
 
 const Feed = () => {
   const [feeds, setFeeds] = useState<FeedSubscription[]>([]);
   const [urlInput, setUrlInput] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{
+    title: string;
+    description: string;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
   const [editingFeed, setEditingFeed] = useState<FeedSubscription | null>(null);
 
@@ -20,13 +30,17 @@ const Feed = () => {
           method: "GET",
         });
         const data = await res.json();
-        if (res.ok) {
-          setFeeds(data);
-        } else {
-          setError("Failed to load feeds");
+        if (!res.ok) {
+          throw new Error(data.message || "Failed to fetch feeds");
         }
+        setFeeds(data);
       } catch (err) {
-        setError("Failed to load feeds");
+        console.error("Error fetching feeds:", err);
+        setError({
+          title: "Error Loading Feeds",
+          description:
+            "An error occurred while fetching feeds. Check your connection and try again.",
+        });
       }
     };
     fetchFeeds();
@@ -52,7 +66,11 @@ const Feed = () => {
       setUrlInput("");
     } catch (err) {
       console.error("Error adding feed:", err);
-      setError("Failed to add feed");
+      setError({
+        title: "Error Adding Feed",
+        description:
+          "An error occurred while adding feed. Ensure you entered a valid RSS/Atom feed url.",
+      });
     } finally {
       setLoading(false);
     }
@@ -75,7 +93,11 @@ const Feed = () => {
       setFeeds(filteredFeeds);
     } catch (err) {
       console.error("Error deleting feed:", err);
-      setError("Failed to delete feed");
+      setError({
+        title: "Error Deleting Feed",
+        description:
+          "An error occurred while deleting the feed. Check your connection and try again.",
+      });
     }
   };
 
@@ -110,14 +132,35 @@ const Feed = () => {
       setFeeds(editedFeeds);
     } catch (err) {
       console.error("Error editing feed:", err);
-      setError("Failed to edit feed");
+      setError({
+        title: "Error Editing Feed",
+        description:
+          "An error occurred while editing the feed. Check your connection and try again.",
+      });
     } finally {
       setEditingFeed(null);
     }
   };
 
   return (
-    <div className="flex flex-col overflow-hidden">
+    <div className="flex flex-col overflow-hidden relative">
+      {error && (
+        <Alert
+          variant="destructive"
+          className="!absolute top-0 border-none bg-red-100 w-full z-10 rounded-none flex items-center justify-between"
+        >
+          {/* <AlertTitle>{error.title}</AlertTitle> */}
+          <AlertDescription>{error.description}</AlertDescription>
+          <AlertAction>
+            <button
+              className="text-text-secondary cursor-pointer"
+              onClick={() => setError(null)}
+            >
+              <X size={20} />
+            </button>
+          </AlertAction>
+        </Alert>
+      )}
       <div className="border-border border-b p-6 flex items-center gap-4">
         <input
           value={urlInput}
@@ -133,7 +176,6 @@ const Feed = () => {
         >
           {loading ? "Validating..." : "Add Feed"}
         </button>
-        {error && <p className="text-red-500 mt-2">{error}</p>}
       </div>
       <section className="overflow-auto">
         <h1 className="mt-4 ml-4 uppercase text-sm font-semibold text-text-secondary">
@@ -150,7 +192,6 @@ const Feed = () => {
               />
             </li>
           ))}
-          ;
         </ul>
       </section>
       {editingFeed && (

@@ -1,5 +1,5 @@
-import { FEED_CATEGORIES, FeedCategory } from "@/src/lib/definitions";
-import { FeedSubscription } from "@/src/db/schema";
+import { FEED_CATEGORIES, FeedCategory } from "@/lib/definitions";
+import { FeedSubscription } from "@/db/schema";
 import React from "react";
 
 const EditFeedModal = ({

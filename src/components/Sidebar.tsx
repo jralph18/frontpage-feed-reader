@@ -1,5 +1,5 @@
 // components/Sidebar.tsx
-import { getAllFeeds } from "@/src/server/feed/get-feeds";
+import { getAllFeeds } from "@/server/feed/get-feeds";
 
 const Sidebar = async () => {
   const feeds = await getAllFeeds();

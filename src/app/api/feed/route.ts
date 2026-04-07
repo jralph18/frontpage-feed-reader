@@ -1,8 +1,8 @@
-import { createFeed } from "@/src/server/feed/create-feed";
-import { getAllFeeds } from "@/src/server/feed/get-feeds";
-import { deleteFeed } from "@/src/server/feed/delete-feed";
+import { createFeed } from "@/server/feed/create-feed";
+import { getAllFeeds } from "@/server/feed/get-feeds";
+import { deleteFeed } from "@/server/feed/delete-feed";
 import { NextResponse } from "next/server";
-import { updateFeed } from "@/src/server/feed/update-feed";
+import { updateFeed } from "@/server/feed/update-feed";
 
 export async function POST(req: any) {
   try {

@@ -1,8 +1,8 @@
-import { db } from "@/src/db";
-import { feedsTable } from "@/src/db/schema";
+import { db } from "@/db";
+import { feedsTable } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { fetchFeed } from "@/src/lib/feed/fetch-feed";
-import { normalizeFeed } from "@/src/lib/feed/normalize-feed";
+import { fetchFeed } from "@/lib/feed/fetch-feed";
+import { normalizeFeed } from "@/lib/feed/normalize-feed";
 
 export async function createFeed(feedUrl: string) {
   const existing = await db

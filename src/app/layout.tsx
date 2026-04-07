@@ -7,8 +7,8 @@ import {
   JetBrains_Mono,
 } from "next/font/google";
 import "./styles/globals.css";
-import Sidebar from "./components/Sidebar";
-import Navbar from "./components/Navbar";
+import Sidebar from "@/components/Sidebar";
+import Navbar from "@/components/Navbar";
 
 const charisSIL = Charis_SIL({
   variable: "--font-charis-sil",

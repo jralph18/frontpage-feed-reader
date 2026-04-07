@@ -1,4 +1,4 @@
-import { FeedCategory } from "@/src/lib/definitions";
+import { FeedCategory } from "@/lib/definitions";
 
 const colorVariants: Record<FeedCategory, string> = {
   Frontend: "bg-blue-200 text-blue-800",

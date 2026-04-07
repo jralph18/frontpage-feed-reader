@@ -1,5 +1,5 @@
-import { db } from "@/src/db";
-import { feedsTable } from "@/src/db/schema";
+import { db } from "@/db";
+import { feedsTable } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
 export async function deleteFeed(feedId: string) {
