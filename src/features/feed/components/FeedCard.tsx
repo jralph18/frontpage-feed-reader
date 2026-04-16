@@ -9,9 +9,9 @@ import {
   shift,
 } from "@floating-ui/react";
 import { Pencil, Trash2, EllipsisVertical } from "lucide-react";
-import CategoryTag from "@/components/CategoryTag";
+import CategoryTag from "@/features/feed/components/CategoryTag";
 import { FeedSubscription } from "@/db/schema";
-import Portal from "./Portal";
+import Portal from "../../../components/Portal";
 
 interface FeedCardProps {
   feed: FeedSubscription;

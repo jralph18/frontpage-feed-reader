@@ -1,3 +1,5 @@
+import { FeedSubscription } from "@/db/schema";
+
 export const FEED_CATEGORIES = [
   "Frontend",
   "Backend & DevOps",
@@ -12,3 +14,4 @@ export const FEED_CATEGORIES = [
 ] as const;
 export type FeedCategory = (typeof FEED_CATEGORIES)[number];
 export type FeedHealthStatus = "active" | "stale" | "error";
+export type Feed = FeedSubscription;

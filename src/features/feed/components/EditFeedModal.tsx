@@ -1,4 +1,4 @@
-import { FEED_CATEGORIES, FeedCategory } from "@/lib/definitions";
+import { FEED_CATEGORIES, FeedCategory } from "@/features/feed/types";
 import { FeedSubscription } from "@/db/schema";
 import React from "react";
 

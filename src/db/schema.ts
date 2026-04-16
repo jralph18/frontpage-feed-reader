@@ -7,7 +7,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { InferSelectModel } from "drizzle-orm";
-import { FeedCategory } from "@/lib/definitions";
+import { FeedCategory } from "@/features/feed/types";
 
 export const feedsTable = pgTable(
   "feeds",

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import FeedCard from "./FeedCard";
 import { FeedSubscription } from "@/db/schema";
-import Portal from "./Portal";
+import Portal from "../../../components/Portal";
 import EditFeedModal from "./EditFeedModal";
 import {
   Alert,

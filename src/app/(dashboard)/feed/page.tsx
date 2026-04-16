@@ -1,6 +1,6 @@
-import Feed from "@/components/Feed";
-import Sidebar from "@/components/Sidebar";
-import { getAllFeeds } from "@/server/feed/get-feeds";
+import Feed from "@/features/feed/components/Feed";
+import Sidebar from "@/components/layout/Sidebar";
+import { getAllFeeds } from "@/features/feed/services/get-feeds";
 
 export default async function Home() {
   let feeds = await getAllFeeds();

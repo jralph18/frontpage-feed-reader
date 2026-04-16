@@ -1,4 +1,4 @@
-import Feed from "@/components/Feed";
+import Feed from "@/features/feed/components/Feed";
 
 export default async function Home() {
   return (
