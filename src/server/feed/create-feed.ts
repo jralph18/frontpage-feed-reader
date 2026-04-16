@@ -11,7 +11,10 @@ export async function createFeed(feedUrl: string) {
     .where(eq(feedsTable.feedUrl, feedUrl))
     .limit(1);
   if (existing.length > 0) {
-    return existing[0];
+    return {
+      type: "conflict" as const,
+      feed: existing[0],
+    };
   }
 
   const feed = await fetchFeed(feedUrl);
@@ -22,5 +25,8 @@ export async function createFeed(feedUrl: string) {
     .values(normalizedFeed)
     .returning();
 
-  return createdFeed;
+  return {
+    type: "created" as const,
+    feed: createdFeed,
+  };
 }

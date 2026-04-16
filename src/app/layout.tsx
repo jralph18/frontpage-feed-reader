@@ -9,6 +9,7 @@ import {
 import "./styles/globals.css";
 import Sidebar from "@/components/Sidebar";
 import Navbar from "@/components/Navbar";
+import { Toaster } from "@/components/ui/sonner";
 
 const charisSIL = Charis_SIL({
   variable: "--font-charis-sil",
@@ -53,9 +54,10 @@ export default function RootLayout({
         className={`h-screen ${charisSIL.variable} ${firaMono.variable} ${gelasio.variable} ${inter.variable} ${jetBrainsMono.variable} antialiased`}
       >
         <Navbar />
-        <Sidebar />
+        {/* <Sidebar /> */}
         {children}
         <div id="portal-root"></div>
+        <Toaster />
       </body>
     </html>
   );

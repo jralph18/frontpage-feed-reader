@@ -12,9 +12,10 @@ import {
   AlertAction,
 } from "@/components/ui/alert";
 import { X } from "lucide-react";
+import { toast } from "sonner";
 
-const Feed = () => {
-  const [feeds, setFeeds] = useState<FeedSubscription[]>([]);
+const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
+  const [feeds, setFeeds] = useState<FeedSubscription[]>(() => initialFeeds);
   const [urlInput, setUrlInput] = useState("");
   const [error, setError] = useState<{
     title: string;
@@ -23,28 +24,28 @@ const Feed = () => {
   const [loading, setLoading] = useState(false);
   const [editingFeed, setEditingFeed] = useState<FeedSubscription | null>(null);
 
-  useEffect(() => {
-    const fetchFeeds = async () => {
-      try {
-        const res = await fetch("/api/feed", {
-          method: "GET",
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.message || "Failed to fetch feeds");
-        }
-        setFeeds(data);
-      } catch (err) {
-        console.error("Error fetching feeds:", err);
-        setError({
-          title: "Error Loading Feeds",
-          description:
-            "An error occurred while fetching feeds. Check your connection and try again.",
-        });
-      }
-    };
-    fetchFeeds();
-  }, []);
+  // useEffect(() => {
+  //   const fetchFeeds = async () => {
+  //     try {
+  //       const res = await fetch("/api/feed", {
+  //         method: "GET",
+  //       });
+  //       const data = await res.json();
+  //       if (!res.ok) {
+  //         throw new Error(data.message || "Failed to fetch feeds");
+  //       }
+  //       setFeeds(data);
+  //     } catch (err) {
+  //       console.error("Error fetching feeds:", err);
+  //       setError({
+  //         title: "Error Loading Feeds",
+  //         description:
+  //           "An error occurred while fetching feeds. Check your connection and try again.",
+  //       });
+  //     }
+  //   };
+  //   fetchFeeds();
+  // }, []);
 
   const handleAddFeed = async () => {
     setError(null);
@@ -89,6 +90,7 @@ const Feed = () => {
       }
 
       setError(null);
+      toast.success("Feed deleted successfully");
       const filteredFeeds = feeds.filter((feed) => feed.id !== id);
       setFeeds(filteredFeeds);
     } catch (err) {

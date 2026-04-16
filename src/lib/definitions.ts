@@ -11,3 +11,4 @@ export const FEED_CATEGORIES = [
   "Uncategorized",
 ] as const;
 export type FeedCategory = (typeof FEED_CATEGORIES)[number];
+export type FeedHealthStatus = "active" | "stale" | "error";

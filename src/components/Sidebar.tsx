@@ -1,8 +1,7 @@
 // components/Sidebar.tsx
-import { getAllFeeds } from "@/server/feed/get-feeds";
+import { FeedSubscription } from "@/db/schema";
 
-const Sidebar = async () => {
-  const feeds = await getAllFeeds();
+const Sidebar = ({ feeds }: { feeds: FeedSubscription[] }) => {
   return (
     <aside className="fixed w-(--sidebar-width) h-full bg-bg-secondary p-6 border-border border-r">
       <div className="flex flex-col gap-2 mb-6">

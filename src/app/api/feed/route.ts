@@ -12,23 +12,20 @@ export async function POST(req: any) {
     // Basic validation
     // TODO: More robust validation (e.g., check if it's a valid RSS/Atom feed URL)
     if (!normalizedUrl || !normalizedUrl.startsWith("http")) {
-      return NextResponse.json(
-        { error: "Invalid URL" },
-        {
-          status: 400,
-        }
-      );
+      return NextResponse.json({ error: "Invalid URL" }, { status: 400 });
     }
 
-    const feed = await createFeed(normalizedUrl);
-    return NextResponse.json(feed, { status: 201 });
+    const result = await createFeed(normalizedUrl);
+
+    if (result.type === "conflict") {
+      return NextResponse.json(
+        { error: "Feed already exists" },
+        { status: 409 }
+      );
+    }
+    return NextResponse.json(result.feed, { status: 201 });
   } catch (err) {
-    return NextResponse.json(
-      { error: "Failed to add feed" },
-      {
-        status: 500,
-      }
-    );
+    return NextResponse.json({ error: "Failed to add feed" }, { status: 500 });
   }
 }
 

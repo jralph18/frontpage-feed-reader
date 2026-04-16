@@ -24,7 +24,13 @@ export const feedsTable = pgTable(
       .default("Uncategorized")
       .$type<FeedCategory>(),
 
-    isActive: boolean("isActive").notNull().default(true),
+    lastFetchedAt: timestamp("lastFetchedAt", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    lastFetchSuccessful: boolean("lastFetchSuccessful").notNull().default(true),
+    lastFetchError: text("lastFetchError"),
+    // This is the timestamp of the most recent article in the feed, used to determine if there are new articles when fetching
+    lastUpdatedAt: timestamp("lastUpdatedAt", { withTimezone: true }),
 
     createdAt: timestamp("createdAt", { withTimezone: true })
       .notNull()
