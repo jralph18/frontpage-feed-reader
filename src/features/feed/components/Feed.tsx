@@ -5,22 +5,13 @@ import FeedCard from "./FeedCard";
 import { FeedSubscription } from "@/db/schema";
 import Portal from "../../../components/Portal";
 import EditFeedModal from "./EditFeedModal";
-import {
-  Alert,
-  AlertTitle,
-  AlertDescription,
-  AlertAction,
-} from "@/components/ui/alert";
-import { X } from "lucide-react";
 import { toast } from "sonner";
+import { getDefaultErrorMessage } from "@/features/feed/utils/errors";
+import { ApiError } from "@/features/feed/types";
 
 const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
   const [feeds, setFeeds] = useState<FeedSubscription[]>(() => initialFeeds);
   const [urlInput, setUrlInput] = useState("");
-  const [error, setError] = useState<{
-    title: string;
-    description: string;
-  } | null>(null);
   const [loading, setLoading] = useState(false);
   const [editingFeed, setEditingFeed] = useState<FeedSubscription | null>(null);
 
@@ -48,9 +39,7 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
   // }, []);
 
   const handleAddFeed = async () => {
-    setError(null);
     setLoading(true);
-
     try {
       const res = await fetch("/api/feed", {
         method: "POST",
@@ -59,19 +48,20 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
       });
 
       if (!res.ok) {
-        throw new Error(`HTTP error! Status: ${res.status}`);
+        throw new ApiError(res.status, `HTTP error! Status: ${res.status}`);
       }
 
       const data = await res.json();
       setFeeds((prev) => [...prev, data]);
       setUrlInput("");
+      toast.success("Feed added successfully");
     } catch (err) {
       console.error("Error adding feed:", err);
-      setError({
-        title: "Error Adding Feed",
-        description:
-          "An error occurred while adding feed. Ensure you entered a valid RSS/Atom feed url.",
-      });
+      let statusCode = 500;
+      if (err instanceof ApiError) {
+        statusCode = err.statusCode;
+      }
+      toast.error(`Failed to add feed. ${getDefaultErrorMessage(statusCode)}`);
     } finally {
       setLoading(false);
     }
@@ -86,20 +76,21 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
       });
 
       if (!res.ok) {
-        throw new Error(`HTTP error! Status: ${res.status}`);
+        toast.error(getDefaultErrorMessage(res.status));
+        throw new ApiError(res.status, `HTTP error! Status: ${res.status}`);
       }
-
-      setError(null);
-      toast.success("Feed deleted successfully");
       const filteredFeeds = feeds.filter((feed) => feed.id !== id);
       setFeeds(filteredFeeds);
+      toast.success("Feed deleted successfully");
     } catch (err) {
       console.error("Error deleting feed:", err);
-      setError({
-        title: "Error Deleting Feed",
-        description:
-          "An error occurred while deleting the feed. Check your connection and try again.",
-      });
+      let statusCode = 500;
+      if (err instanceof ApiError) {
+        statusCode = err.statusCode;
+      }
+      toast.error(
+        `Failed to delete feed. ${getDefaultErrorMessage(statusCode)}`
+      );
     }
   };
 
@@ -121,7 +112,7 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
       });
 
       if (!res.ok) {
-        throw new Error(`HTTP error! Status: ${res.status}`);
+        throw new ApiError(res.status, `HTTP error! Status: ${res.status}`);
       }
 
       const updatedFeed = await res.json();
@@ -132,13 +123,14 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
         return feed;
       });
       setFeeds(editedFeeds);
+      toast.success("Feed updated successfully");
     } catch (err) {
       console.error("Error editing feed:", err);
-      setError({
-        title: "Error Editing Feed",
-        description:
-          "An error occurred while editing the feed. Check your connection and try again.",
-      });
+      let statusCode = 500;
+      if (err instanceof ApiError) {
+        statusCode = err.statusCode;
+      }
+      toast.error(`Failed to edit feed. ${getDefaultErrorMessage(statusCode)}`);
     } finally {
       setEditingFeed(null);
     }
@@ -146,23 +138,6 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
 
   return (
     <div className="flex flex-col overflow-hidden relative">
-      {error && (
-        <Alert
-          variant="destructive"
-          className="!absolute top-0 border-none bg-red-100 w-full z-10 rounded-none flex items-center justify-between"
-        >
-          {/* <AlertTitle>{error.title}</AlertTitle> */}
-          <AlertDescription>{error.description}</AlertDescription>
-          <AlertAction>
-            <button
-              className="text-text-secondary cursor-pointer"
-              onClick={() => setError(null)}
-            >
-              <X size={20} />
-            </button>
-          </AlertAction>
-        </Alert>
-      )}
       <div className="border-border border-b p-6 flex items-center gap-4">
         <input
           value={urlInput}

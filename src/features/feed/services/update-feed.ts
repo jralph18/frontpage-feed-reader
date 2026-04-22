@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
-import { db } from "../../../db";
-import { feedsTable, FeedSubscription } from "../../../db/schema";
+import { db } from "@/db";
+import { feedsTable, FeedSubscription } from "@/db/schema";
 
 export async function updateFeed(
   feedId: string,

@@ -15,3 +15,15 @@ export const FEED_CATEGORIES = [
 export type FeedCategory = (typeof FEED_CATEGORIES)[number];
 export type FeedHealthStatus = "active" | "stale" | "error";
 export type Feed = FeedSubscription;
+
+// Errors
+export class ApiError extends Error {
+  statusCode: number;
+  stack?: string | undefined;
+
+  constructor(statusCode: number, message: string) {
+    super(message);
+    this.statusCode = statusCode;
+    Error.captureStackTrace(this, this.constructor);
+  }
+}
