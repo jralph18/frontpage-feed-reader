@@ -11,7 +11,8 @@ import {
 import { Pencil, Trash2, EllipsisVertical } from "lucide-react";
 import CategoryTag from "@/features/feed/components/CategoryTag";
 import { FeedSubscription } from "@/db/schema";
-import Portal from "../../../components/Portal";
+import Portal from "@/components/Portal";
+import { getTimestamp } from "@/lib/utils/get-timestamp";
 
 interface FeedCardProps {
   feed: FeedSubscription;
@@ -54,6 +55,9 @@ const FeedCard = ({ feed, setIsEditing, deleteFeed }: FeedCardProps) => {
           <img src={icon} alt={`${title} icon`} className="w-4 h-4 rounded" />
         )}
         <h4 className="text-xs text-text-tertiary font-semibold">{title}</h4>
+        <span className="text-xs text-text-tertiary">
+          &middot; {getTimestamp(feed.lastFetchedAt)}
+        </span>
       </div>
       <div className="flex items-center gap-2">
         <h2 className="text-base font-semibold">{title}</h2>
