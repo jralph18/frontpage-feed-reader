@@ -5,10 +5,10 @@ import { getAllFeeds } from "@/features/feed/services/get-feeds";
 export default async function Home() {
   let feeds = await getAllFeeds();
   return (
-    <div className="flex h-screen">
+    <div className="flex h-screen pt-(--navbar-height)">
       <Sidebar feeds={feeds} />
       <main className="flex h-full flex-1 ml-(--sidebar-width)">
-        <div className="flex-1 h-full bg-bg-primary text-text-primary">
+        <div className="flex flex-1 bg-bg-primary text-text-primary">
           <Feed initialFeeds={feeds} />
         </div>
       </main>

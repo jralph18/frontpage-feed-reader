@@ -3,7 +3,7 @@ import Image from "next/image";
 const Navbar = () => {
   return (
     // TODO: change navbar to fixed vs sticky
-    <nav className="bg-bg-primary p-4 border-b border-border sticky top-0 z-10">
+    <nav className="bg-bg-primary p-4 border-b border-border fixed top-0 z-10 h-(--navbar-height) w-full">
       <div className="flex justify-between items-center px-3">
         <div className="flex items-center">
           <Image

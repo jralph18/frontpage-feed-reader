@@ -75,6 +75,7 @@
     0 4px 6px -4px rgba(0, 0, 0, 0.04);
 
   /* Layout */
+  --navbar-height: 60px;
   --sidebar-width: 240px;
   --content-max-width: 720px;
   --feed-max-width: 960px;

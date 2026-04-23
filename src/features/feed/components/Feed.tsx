@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import FeedCard from "./FeedCard";
+import FeedCard from "@/features/feed/components/FeedCard";
 import { FeedSubscription } from "@/db/schema";
-import Portal from "../../../components/Portal";
-import EditFeedModal from "./EditFeedModal";
+import Portal from "@/components/Portal";
+import EditFeedModal from "@/features/feed/components/EditFeedModal";
 import { toast } from "sonner";
 import { getDefaultErrorMessage } from "@/features/feed/utils/errors";
 import { ApiError } from "@/features/feed/types";
@@ -137,8 +137,8 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
   };
 
   return (
-    <div className="flex flex-col overflow-hidden relative">
-      <div className="border-border border-b p-6 flex items-center gap-4">
+    <div className="w-full flex flex-col overflow-hidden relative">
+      <div className="fixed w-full h-[90px] bg-white border-border border-b p-6 flex items-center gap-4">
         <input
           value={urlInput}
           onChange={(e) => setUrlInput(e.target.value)}
@@ -154,7 +154,7 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
           {loading ? "Validating..." : "Add Feed"}
         </button>
       </div>
-      <section className="overflow-auto">
+      <section className="pt-[90px] overflow-auto">
         <h1 className="mt-4 ml-4 uppercase text-sm font-semibold text-text-secondary">
           All Feeds
         </h1>
