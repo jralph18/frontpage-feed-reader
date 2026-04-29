@@ -52,7 +52,11 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
       }
 
       const data = await res.json();
-      setFeeds((prev) => [...prev, data]);
+      data.lastFetchedAt = new Date(data.lastFetchedAt);
+      data.createdAt = new Date(data.createdAt);
+      data.updatedAt = new Date(data.updatedAt);
+
+      setFeeds((prev) => [data, ...prev]);
       setUrlInput("");
       toast.success("Feed added successfully");
     } catch (err) {

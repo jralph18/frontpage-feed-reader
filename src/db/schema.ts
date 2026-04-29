@@ -24,7 +24,10 @@ export const feedsTable = pgTable(
       .default("Uncategorized")
       .$type<FeedCategory>(),
 
-    lastFetchedAt: timestamp("lastFetchedAt", { withTimezone: true })
+    lastFetchedAt: timestamp("lastFetchedAt", {
+      withTimezone: true,
+      mode: "date",
+    })
       .notNull()
       .defaultNow(),
     lastFetchSuccessful: boolean("lastFetchSuccessful").notNull().default(true),
