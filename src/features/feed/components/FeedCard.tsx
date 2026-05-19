@@ -8,11 +8,19 @@ import {
   flip,
   shift,
 } from "@floating-ui/react";
-import { Pencil, Trash2, EllipsisVertical } from "lucide-react";
+import {
+  Pencil,
+  Trash2,
+  EllipsisVertical,
+  CircleCheck,
+  CircleAlert,
+  CircleX,
+} from "lucide-react";
 import CategoryTag from "@/features/feed/components/CategoryTag";
 import { FeedSubscription } from "@/db/schema";
 import Portal from "@/components/Portal";
 import { getTimestamp } from "@/lib/utils/get-timestamp";
+import { getFeedHealthStatus } from "@/features/feed/utils/getFeedHealthStatus";
 
 interface FeedCardProps {
   feed: FeedSubscription;
@@ -28,24 +36,32 @@ const FeedCard = ({ feed, setIsEditing, deleteFeed }: FeedCardProps) => {
     whileElementsMounted: autoUpdate,
   });
 
-  // const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
-  //   if (e.key === "Enter") {
-  //     const trimmedTitle = editedTitle.trim();
-  //     if (trimmedTitle === "" || trimmedTitle === title) {
-  //       setEditedTitle(title);
-  //     } else if (trimmedTitle !== title) {
-  //       editFeed(id, trimmedTitle);
-  //     }
-  //     setIsEditing(null);
-  //   } else if (e.key === "Escape") {
-  //     setEditedTitle(title);
-  //     setIsEditing(null);
-  //   }
-  // };
-
   const handleMenuClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     setIsMenuOpen((prev) => !prev);
+  };
+
+  const getHealthStatusBar = () => {
+    const healthStatus = getFeedHealthStatus(
+      feed.lastFetchSuccessful,
+      feed.lastFetchedAt,
+    );
+    const statusColors = {
+      active: "text-green-500",
+      stale: "text-yellow-500",
+      error: "text-red-500",
+    };
+    const statusIcons = {
+      active: <CircleCheck size={16} />,
+      stale: <CircleAlert size={16} />,
+      error: <CircleX size={16} />,
+    };
+    return (
+      <div className={`flex items-center mt-2 ${statusColors[healthStatus]}`}>
+        {statusIcons[healthStatus]}
+        <span className="text-sm ml-1">Feed is {healthStatus}</span>
+      </div>
+    );
   };
 
   return (
@@ -55,9 +71,11 @@ const FeedCard = ({ feed, setIsEditing, deleteFeed }: FeedCardProps) => {
           <img src={icon} alt={`${title} icon`} className="w-4 h-4 rounded" />
         )}
         <h4 className="text-xs text-text-tertiary font-semibold">{title}</h4>
-        <span className="text-xs text-text-tertiary">
-          &middot; {getTimestamp(feed.lastFetchedAt)}
-        </span>
+        {feed.lastFetchSuccessful && (
+          <span className="text-xs text-text-tertiary">
+            &middot; {getTimestamp(feed.lastFetchedAt)}
+          </span>
+        )}
       </div>
       <div className="flex items-center gap-2">
         <h2 className="text-base font-semibold">{title}</h2>
@@ -75,6 +93,7 @@ const FeedCard = ({ feed, setIsEditing, deleteFeed }: FeedCardProps) => {
         {description || "No feed description"}
       </p>
       <CategoryTag category={category} />
+      {getHealthStatusBar()}
       {isMenuOpen && (
         <Portal>
           <div

@@ -52,9 +52,9 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
       }
 
       const data = await res.json();
-      data.lastFetchedAt = new Date(data.lastFetchedAt);
-      data.createdAt = new Date(data.createdAt);
-      data.updatedAt = new Date(data.updatedAt);
+      data.lastFetchedAt = data.lastFetchedAt && new Date(data.lastFetchedAt);
+      data.createdAt = data.createdAt && new Date(data.createdAt);
+      data.updatedAt = data.updatedAt && new Date(data.updatedAt);
 
       setFeeds((prev) => [data, ...prev]);
       setUrlInput("");
@@ -120,6 +120,10 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
       }
 
       const updatedFeed = await res.json();
+      updatedFeed.lastFetchedAt = updatedFeed.lastFetchedAt && new Date(updatedFeed.lastFetchedAt);
+      updatedFeed.createdAt = updatedFeed.createdAt && new Date(updatedFeed.createdAt);
+      updatedFeed.updatedAt = updatedFeed.updatedAt && new Date(updatedFeed.updatedAt);
+
       const editedFeeds = feeds.map((feed) => {
         if (updatedFeed.id === feed.id) {
           return { ...updatedFeed };
