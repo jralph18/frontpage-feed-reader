@@ -211,4 +211,8 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+  }
 }

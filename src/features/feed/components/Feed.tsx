@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import FeedCard from "@/features/feed/components/FeedCard";
 import { FeedSubscription } from "@/db/schema";
 import Portal from "@/components/Portal";
-import EditFeedModal from "@/features/feed/components/EditFeedModal";
+import EditFeedDialog from "@/features/feed/components/EditFeedDialog";
+import DeleteFeedDialog from "@/features/feed/components/DeleteFeedDialog";
 import { toast } from "sonner";
 import { getDefaultErrorMessage } from "@/features/feed/utils/errors";
 import { ApiError } from "@/features/feed/types";
@@ -13,7 +14,10 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
   const [feeds, setFeeds] = useState<FeedSubscription[]>(() => initialFeeds);
   const [urlInput, setUrlInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [editingFeed, setEditingFeed] = useState<FeedSubscription | null>(null);
+  const [targetFeed, setTargetFeed] = useState<FeedSubscription | null>(null);
+  const [activeDialog, setActiveDialog] = useState<"edit" | "delete" | null>(
+    null,
+  );
 
   // useEffect(() => {
   //   const fetchFeeds = async () => {
@@ -93,18 +97,21 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
         statusCode = err.statusCode;
       }
       toast.error(
-        `Failed to delete feed. ${getDefaultErrorMessage(statusCode)}`
+        `Failed to delete feed. ${getDefaultErrorMessage(statusCode)}`,
       );
+    } finally {
+      setActiveDialog(null);
+      setTargetFeed(null);
     }
   };
 
   const handleEditModalSubmit = async (
-    e: React.SubmitEvent<HTMLFormElement>
+    e: React.SubmitEvent<HTMLFormElement>,
   ) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const formJson = {
-      feedId: editingFeed!.id,
+      feedId: targetFeed!.id,
       updatedFields: Object.fromEntries(formData),
     };
 
@@ -120,9 +127,12 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
       }
 
       const updatedFeed = await res.json();
-      updatedFeed.lastFetchedAt = updatedFeed.lastFetchedAt && new Date(updatedFeed.lastFetchedAt);
-      updatedFeed.createdAt = updatedFeed.createdAt && new Date(updatedFeed.createdAt);
-      updatedFeed.updatedAt = updatedFeed.updatedAt && new Date(updatedFeed.updatedAt);
+      updatedFeed.lastFetchedAt =
+        updatedFeed.lastFetchedAt && new Date(updatedFeed.lastFetchedAt);
+      updatedFeed.createdAt =
+        updatedFeed.createdAt && new Date(updatedFeed.createdAt);
+      updatedFeed.updatedAt =
+        updatedFeed.updatedAt && new Date(updatedFeed.updatedAt);
 
       const editedFeeds = feeds.map((feed) => {
         if (updatedFeed.id === feed.id) {
@@ -140,7 +150,8 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
       }
       toast.error(`Failed to edit feed. ${getDefaultErrorMessage(statusCode)}`);
     } finally {
-      setEditingFeed(null);
+      setActiveDialog(null);
+      setTargetFeed(null);
     }
   };
 
@@ -172,20 +183,34 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
             <li key={feed.id} className="flex flex-col gap-4">
               <FeedCard
                 feed={feed}
-                setIsEditing={setEditingFeed}
-                deleteFeed={handleDeleteFeed}
+                setActiveDialog={setActiveDialog}
+                setTargetFeed={setTargetFeed}
               />
             </li>
           ))}
         </ul>
       </section>
-      {editingFeed && (
+      {activeDialog && (
         <Portal>
-          <EditFeedModal
-            feed={editingFeed}
-            closeModal={() => setEditingFeed(null)}
-            submitHandler={handleEditModalSubmit}
-          />
+          {activeDialog === "edit" ? (
+            <EditFeedDialog
+              feed={targetFeed!}
+              cancelHandler={() => {
+                setActiveDialog(null);
+                setTargetFeed(null);
+              }}
+              editHandler={handleEditModalSubmit}
+            />
+          ) : (
+            <DeleteFeedDialog
+              feedTitle={targetFeed!.title}
+              deleteHandler={() => handleDeleteFeed(targetFeed!.id)}
+              cancelHandler={() => {
+                setActiveDialog(null);
+                setTargetFeed(null);
+              }}
+            />
+          )}
         </Portal>
       )}
     </div>

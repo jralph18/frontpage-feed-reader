@@ -24,11 +24,11 @@ import { getFeedHealthStatus } from "@/features/feed/utils/getFeedHealthStatus";
 
 interface FeedCardProps {
   feed: FeedSubscription;
-  setIsEditing: (feed: FeedSubscription | null) => void;
-  deleteFeed: (id: string) => void;
+  setActiveDialog: (dialog: "edit" | "delete" | null) => void;
+  setTargetFeed: (feed: FeedSubscription | null) => void;
 }
 
-const FeedCard = ({ feed, setIsEditing, deleteFeed }: FeedCardProps) => {
+const FeedCard = ({ feed, setActiveDialog, setTargetFeed }: FeedCardProps) => {
   const { id, title, description, icon, category } = feed;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { refs, floatingStyles } = useFloating({
@@ -46,6 +46,7 @@ const FeedCard = ({ feed, setIsEditing, deleteFeed }: FeedCardProps) => {
       feed.lastFetchSuccessful,
       feed.lastFetchedAt,
     );
+    // TODO: Extract status colors and icons to a separate config for better maintainability
     const statusColors = {
       active: "text-green-500",
       stale: "text-yellow-500",
@@ -109,8 +110,9 @@ const FeedCard = ({ feed, setIsEditing, deleteFeed }: FeedCardProps) => {
               <button
                 className="flex items-center gap-1 text-sm text-text-secondary hover:bg-bg-secondary p-1 rounded"
                 onClick={() => {
-                  setIsEditing(feed);
                   setIsMenuOpen(false);
+                  setTargetFeed(feed);
+                  setActiveDialog("edit");
                 }}
               >
                 <Pencil size={14} />
@@ -119,8 +121,9 @@ const FeedCard = ({ feed, setIsEditing, deleteFeed }: FeedCardProps) => {
               <button
                 className="flex items-center gap-1 text-sm text-red-500 hover:bg-red-100 p-1 rounded"
                 onClick={() => {
-                  deleteFeed(id);
                   setIsMenuOpen(false);
+                  setTargetFeed(feed);
+                  setActiveDialog("delete");
                 }}
               >
                 <Trash2 size={14} />
