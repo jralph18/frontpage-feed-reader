@@ -1,4 +1,4 @@
-import { getFavIcon } from "@//lib/utils/getFavIcon";
+import { getFavIcon } from "@/lib/utils/getFavIcon";
 
 export type NormalizedFeed = {
   title: string;

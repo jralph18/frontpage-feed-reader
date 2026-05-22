@@ -7,8 +7,8 @@ import Portal from "@/components/Portal";
 import EditFeedDialog from "@/features/feed/components/EditFeedDialog";
 import DeleteFeedDialog from "@/features/feed/components/DeleteFeedDialog";
 import { toast } from "sonner";
-import { getDefaultErrorMessage } from "@/features/feed/utils/errors";
-import { ApiError } from "@/features/feed/types";
+import { getDefaultErrorMessage } from "@/features/feed/lib/errors";
+import { ApiError } from "@/features/feed/lib/errors";
 
 const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
   const [feeds, setFeeds] = useState<FeedSubscription[]>(() => initialFeeds);
@@ -50,7 +50,7 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ feedUrl: urlInput }),
       });
-
+      console.log(res);
       if (!res.ok) {
         throw new ApiError(res.status, `HTTP error! Status: ${res.status}`);
       }

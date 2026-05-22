@@ -20,7 +20,7 @@ import CategoryTag from "@/features/feed/components/CategoryTag";
 import { FeedSubscription } from "@/db/schema";
 import Portal from "@/components/Portal";
 import { getTimestamp } from "@/lib/utils/get-timestamp";
-import { getFeedHealthStatus } from "@/features/feed/utils/getFeedHealthStatus";
+import { getFeedHealthStatus } from "@/features/feed/lib/get-feed-health-status";
 
 interface FeedCardProps {
   feed: FeedSubscription;

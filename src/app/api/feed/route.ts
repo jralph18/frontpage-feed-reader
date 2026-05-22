@@ -3,16 +3,21 @@ import { getAllFeeds } from "@/features/feed/services/get-feeds";
 import { deleteFeed } from "@/features/feed/services/delete-feed";
 import { NextResponse } from "next/server";
 import { updateFeed } from "@/features/feed/services/update-feed";
+import { InvalidFeedError } from "@/features/feed/lib/errors";
+import { normalizeFeedUrl } from "@/features/feed/lib/normalize-feed-url";
 
 export async function POST(req: any) {
   try {
     const { feedUrl } = await req.json();
-    const normalizedUrl = feedUrl?.trim();
-    console.log(normalizedUrl);
-    // Basic validation
-    // TODO: More robust validation (e.g., check if it's a valid RSS/Atom feed URL)
-    if (!normalizedUrl || !normalizedUrl.startsWith("http")) {
-      return NextResponse.json({ error: "Invalid URL" }, { status: 400 });
+
+    let normalizedUrl;
+    try {
+      normalizedUrl = normalizeFeedUrl(feedUrl);
+    } catch (err) {
+      return NextResponse.json(
+        { error: "Invalid URL format" },
+        { status: 400 },
+      );
     }
 
     const result = await createFeed(normalizedUrl);
@@ -20,11 +25,14 @@ export async function POST(req: any) {
     if (result.type === "conflict") {
       return NextResponse.json(
         { error: "Feed already exists" },
-        { status: 409 }
+        { status: 409 },
       );
     }
     return NextResponse.json(result.feed, { status: 201 });
   } catch (err) {
+    if (err instanceof InvalidFeedError) {
+      return NextResponse.json({ error: err.message }, { status: 422 });
+    }
     return NextResponse.json({ error: "Failed to add feed" }, { status: 500 });
   }
 }
@@ -36,7 +44,7 @@ export async function GET(req: any) {
   } catch (err) {
     return NextResponse.json(
       { error: "Failed to fetch feeds" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -50,7 +58,7 @@ export async function DELETE(req: any) {
   } catch (err) {
     return NextResponse.json(
       { error: "Failed to delete feed" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
