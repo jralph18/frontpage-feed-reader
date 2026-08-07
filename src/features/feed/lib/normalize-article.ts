@@ -1,6 +1,6 @@
 import Parser from "rss-parser";
 
-type NormalizedArticle = {
+export type NormalizedArticle = {
   title: string;
   url: string;
   description?: string;

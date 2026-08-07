@@ -3,6 +3,10 @@ import he from "he";
 import { getFavIcon } from "@/lib/utils/getFavIcon";
 import { normalizeFeedDate } from "@/features/feed/lib/normalize-feed-date";
 import { extractSiteUrl } from "@/features/feed/lib/extract-site-url";
+import {
+  normalizeArticle,
+  type NormalizedArticle,
+} from "@/features/feed/lib/normalize-article";
 
 export type NormalizedFeed = {
   title: string;
@@ -11,7 +15,7 @@ export type NormalizedFeed = {
   siteUrl?: string;
   icon?: string;
   lastUpdatedAt?: Date | null;
-  // items: any[]; // You can replace 'any' with a more specific type for feed items if needed
+  articles: NormalizedArticle[];
 };
 
 export function normalizeFeed(feed: any, feedUrl: string): NormalizedFeed {
@@ -24,6 +28,11 @@ export function normalizeFeed(feed: any, feedUrl: string): NormalizedFeed {
     lastUpdatedAt: normalizeFeedDate(
       feed.lastBuildDate || feed.pubDate || null,
     ),
-    // items: feed.items?.sort((a: any, b: any) => b.date - a.date) || [],
+    articles: (feed.items ?? [])
+      .map(normalizeArticle)
+      .filter(
+        (article: NormalizedArticle | null): article is NormalizedArticle =>
+          article !== null,
+      ),
   };
 }
