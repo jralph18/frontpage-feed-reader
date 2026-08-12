@@ -5,7 +5,6 @@ import { feedsTable } from "@/db/schema";
 import { fetchFeed } from "@/features/feed/lib/fetch-feed";
 import { normalizeFeed } from "@/features/feed/lib/normalize-feed";
 import { normalizeFeedUrl } from "@/features/feed/lib/normalize-feed-url";
-import type { NormalizedFeed } from "@/features/feed/types/feed";
 
 const findFeedByUrl = async (feedUrl: string) => {
   const existing = await db

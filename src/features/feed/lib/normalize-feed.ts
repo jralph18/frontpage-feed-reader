@@ -4,12 +4,16 @@ import { getFavIcon } from "@/lib/utils/getFavIcon";
 import { normalizeFeedDate } from "@/features/feed/lib/normalize-feed-date";
 import { extractSiteUrl } from "@/features/feed/lib/extract-site-url";
 import { normalizeArticle } from "@/features/feed/lib/normalize-article";
+import type { ParsedFeed } from "@/features/feed/lib/fetch-feed";
 import {
   type NormalizedFeed,
   type NormalizedArticle,
 } from "@/features/feed/types/feed";
 
-export function normalizeFeed(feed: any, feedUrl: string): NormalizedFeed {
+export function normalizeFeed(
+  feed: ParsedFeed,
+  feedUrl: string,
+): NormalizedFeed {
   return {
     title: he.decode(feed.title?.trim() || "Untitled Feed"),
     description: he.decode(feed.description?.trim() || "No feed description"),

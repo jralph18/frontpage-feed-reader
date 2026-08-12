@@ -42,3 +42,5 @@ export async function fetchFeed(feedUrl: string) {
     throw new InvalidFeedError();
   }
 }
+
+export type ParsedFeed = Awaited<ReturnType<typeof fetchFeed>>["feed"];

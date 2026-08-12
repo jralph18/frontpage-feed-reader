@@ -1,5 +1,7 @@
+import type { ParsedFeed } from "@/features/feed/lib/fetch-feed";
+
 export const extractSiteUrl = (
-  feed: any,
+  feed: ParsedFeed,
   feedUrl: string,
 ): string | undefined => {
   // Standard RSS case
