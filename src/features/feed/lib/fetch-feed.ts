@@ -35,7 +35,7 @@ export async function fetchFeed(feedUrl: string) {
 
     return {
       feed,
-      finalUrl: res.url,
+      resolvedUrl: res.url,
     };
   } catch (err) {
     if (err instanceof InvalidFeedError) throw err;

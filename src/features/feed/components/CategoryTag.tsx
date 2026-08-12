@@ -1,4 +1,4 @@
-import { FeedCategory, feedColorVariants } from "@/features/feed/types";
+import { FeedCategory, feedColorVariants } from "@/features/feed/types/feed";
 
 const CategoryTag = ({ category }: { category: FeedCategory }) => {
   return (

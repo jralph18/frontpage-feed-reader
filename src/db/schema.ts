@@ -7,7 +7,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { InferSelectModel } from "drizzle-orm";
-import { FeedCategory } from "@/features/feed/types";
+import { FeedCategory } from "@/features/feed/types/feed";
 
 export const feedsTable = pgTable(
   "feeds",
@@ -42,7 +42,7 @@ export const feedsTable = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (t) => [uniqueIndex("feeds_feed_url_unique_idx").on(t.feedUrl)]
+  (t) => [uniqueIndex("feeds_feed_url_unique_idx").on(t.feedUrl)],
 );
 
 // Type for SELECT results (contains all columns)

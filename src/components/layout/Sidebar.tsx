@@ -2,7 +2,11 @@
 import Image from "next/image";
 
 import { FeedSubscription } from "@/db/schema";
-import { FEED_CATEGORIES, FeedCategory, feedColorVariants } from "@/features/feed/types";
+import {
+  FEED_CATEGORIES,
+  FeedCategory,
+  feedColorVariants,
+} from "@/features/feed/types/feed";
 import { CircleCheck, CircleX } from "lucide-react";
 
 const groupFeedsByCategory = (feeds: FeedSubscription[]) => {
@@ -35,14 +39,15 @@ const Sidebar = ({ feeds }: { feeds: FeedSubscription[] }) => {
         </h4>
         <ul className="flex flex-col gap-3">
           {FEED_CATEGORIES.filter(
-            (category) => feedsByCategory[category]?.length
+            (category) => feedsByCategory[category]?.length,
           ).map((category) => {
             const categoryFeeds = feedsByCategory[category];
             return (
               <li key={category} className="text-sm">
                 <h5 className="text-text-secondary flex items-center gap-2">
-                  <span className={`w-2 h-2 rounded-full ${feedColorVariants[category]}`}>
-                  </span>
+                  <span
+                    className={`w-2 h-2 rounded-full ${feedColorVariants[category]}`}
+                  ></span>
                   <span>{category}</span>
                 </h5>
                 <ul className="flex flex-col gap-3 mt-2">
@@ -71,9 +76,7 @@ const Sidebar = ({ feeds }: { feeds: FeedSubscription[] }) => {
       </div>
       <hr className="border-border my-6" />
       <div className="flex items-center gap-2">
-        <span
-          className="rounded-full"
-        >
+        <span className="rounded-full">
           {feedsStatus === "healthy" ? (
             <CircleCheck size={16} className="text-green-500" />
           ) : (

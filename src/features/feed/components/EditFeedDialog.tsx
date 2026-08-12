@@ -9,7 +9,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { FeedSubscription } from "@/db/schema";
-import { FEED_CATEGORIES, FeedCategory } from "@/features/feed/types";
+import { FEED_CATEGORIES, FeedCategory } from "@/features/feed/types/feed";
 
 const EditFeedDialog = ({
   feed,

@@ -27,3 +27,29 @@ export const feedColorVariants: Record<FeedCategory, string> = {
 };
 export type FeedHealthStatus = "active" | "stale" | "error";
 export type Feed = FeedSubscription;
+
+//
+export type NormalizedArticle = {
+  title: string;
+  url: string;
+  description?: string;
+  content?: string;
+  guid?: string;
+  author?: string;
+  publishedAt?: Date;
+};
+
+export type NormalizedFeed = {
+  title: string;
+  description: string;
+
+  // URL of the feed itself (e.g., the RSS or Atom feed URL), used for fetching and updating the feed
+  feedUrl: string;
+
+  // human-facing website URL associated with the feed, if available (e.g., the website that hosts the articles)
+  siteUrl?: string;
+
+  icon?: string;
+  lastUpdatedAt?: Date | null;
+  articles: NormalizedArticle[];
+};

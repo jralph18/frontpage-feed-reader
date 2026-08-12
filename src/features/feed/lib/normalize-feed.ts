@@ -3,20 +3,11 @@ import he from "he";
 import { getFavIcon } from "@/lib/utils/getFavIcon";
 import { normalizeFeedDate } from "@/features/feed/lib/normalize-feed-date";
 import { extractSiteUrl } from "@/features/feed/lib/extract-site-url";
+import { normalizeArticle } from "@/features/feed/lib/normalize-article";
 import {
-  normalizeArticle,
+  type NormalizedFeed,
   type NormalizedArticle,
-} from "@/features/feed/lib/normalize-article";
-
-export type NormalizedFeed = {
-  title: string;
-  description: string;
-  feedUrl: string;
-  siteUrl?: string;
-  icon?: string;
-  lastUpdatedAt?: Date | null;
-  articles: NormalizedArticle[];
-};
+} from "@/features/feed/types/feed";
 
 export function normalizeFeed(feed: any, feedUrl: string): NormalizedFeed {
   return {

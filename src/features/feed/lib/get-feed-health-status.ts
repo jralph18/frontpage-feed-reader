@@ -1,4 +1,4 @@
-import { FeedHealthStatus } from "@/features/feed/types";
+import { FeedHealthStatus } from "@/features/feed/types/feed";
 
 const THIRTY_DAYS_IN_MS = 30 * 24 * 60 * 60 * 1000;
 

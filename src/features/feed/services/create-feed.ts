@@ -1,9 +1,11 @@
+import { eq } from "drizzle-orm";
+
 import { db } from "@/db";
 import { feedsTable } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import { fetchFeed } from "@/features/feed/lib/fetch-feed";
 import { normalizeFeed } from "@/features/feed/lib/normalize-feed";
 import { normalizeFeedUrl } from "@/features/feed/lib/normalize-feed-url";
+import type { NormalizedFeed } from "@/features/feed/types/feed";
 
 const findFeedByUrl = async (feedUrl: string) => {
   const existing = await db
@@ -14,8 +16,8 @@ const findFeedByUrl = async (feedUrl: string) => {
   return existing.length > 0 ? existing[0] : null;
 };
 
-export async function createFeed(feedUrl: string) {
-  const normalizedUrl = normalizeFeedUrl(feedUrl);
+export async function createFeed(url: string) {
+  const normalizedUrl = normalizeFeedUrl(url);
   const existingFeed = await findFeedByUrl(normalizedUrl);
   if (existingFeed) {
     return {
@@ -24,21 +26,21 @@ export async function createFeed(feedUrl: string) {
     };
   }
 
-  const { feed, finalUrl } = await fetchFeed(feedUrl);
-  const normalizedFinalUrl = normalizeFeedUrl(finalUrl);
+  const { feed, resolvedUrl } = await fetchFeed(url);
+  const normalizedResolvedUrl = normalizeFeedUrl(resolvedUrl);
 
-  // Check if the final URL after redirects already exists in the database
-  if (normalizedFinalUrl !== normalizedUrl) {
-    const existingFinalFeed = await findFeedByUrl(normalizedFinalUrl);
-    if (existingFinalFeed) {
+  // Check if the resolved URL after redirects already exists in the database
+  if (normalizedResolvedUrl !== normalizedUrl) {
+    const existingFeed = await findFeedByUrl(normalizedResolvedUrl);
+    if (existingFeed) {
       return {
         type: "conflict" as const,
-        feed: existingFinalFeed,
+        feed: existingFeed,
       };
     }
   }
 
-  const normalizedFeed = normalizeFeed(feed, normalizedFinalUrl);
+  const normalizedFeed = normalizeFeed(feed, normalizedResolvedUrl);
 
   const [createdFeed] = await db
     .insert(feedsTable)

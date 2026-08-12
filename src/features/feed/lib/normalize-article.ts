@@ -1,14 +1,6 @@
 import Parser from "rss-parser";
 
-export type NormalizedArticle = {
-  title: string;
-  url: string;
-  description?: string;
-  content?: string;
-  guid?: string;
-  author?: string;
-  publishedAt?: Date;
-};
+import { type NormalizedArticle } from "@/features/feed/types/feed";
 
 const parseArticleUrl = (value?: string): string | undefined => {
   if (!value) return undefined;
