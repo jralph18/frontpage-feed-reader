@@ -26,7 +26,7 @@ export function normalizeFeed(
       feed.lastBuildDate || feed.pubDate || null,
     ),
     articles: (feed.items ?? [])
-      .map(normalizeArticle)
+      .map((item) => normalizeArticle(item))
       .filter(
         (article: NormalizedArticle | null): article is NormalizedArticle =>
           article !== null,
