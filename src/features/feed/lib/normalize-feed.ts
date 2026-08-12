@@ -1,6 +1,6 @@
 import he from "he";
 
-import { getFavIcon } from "@/lib/utils/getFavIcon";
+import { resolveFavIconUrl } from "@/features/feed/lib/resolve-fav-icon-url";
 import { normalizeFeedDate } from "@/features/feed/lib/normalize-feed-date";
 import { extractSiteUrl } from "@/features/feed/lib/extract-site-url";
 import { normalizeArticle } from "@/features/feed/lib/normalize-article";
@@ -14,12 +14,14 @@ export function normalizeFeed(
   feed: ParsedFeed,
   feedUrl: string,
 ): NormalizedFeed {
+  const siteUrl = extractSiteUrl(feed, feedUrl);
   return {
     title: he.decode(feed.title?.trim() || "Untitled Feed"),
     description: he.decode(feed.description?.trim() || "No feed description"),
     feedUrl,
-    siteUrl: extractSiteUrl(feed, feedUrl),
-    icon: getFavIcon(feedUrl, feed),
+    siteUrl,
+    // Use the site URL for the favicon if available, otherwise fallback to the feed URL
+    icon: resolveFavIconUrl(siteUrl ?? feedUrl, feed.image?.url),
     lastUpdatedAt: normalizeFeedDate(
       feed.lastBuildDate || feed.pubDate || null,
     ),
