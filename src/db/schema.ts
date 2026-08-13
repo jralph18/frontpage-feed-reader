@@ -48,8 +48,34 @@ export const feedsTable = pgTable(
 // Type for SELECT results (contains all columns)
 export type FeedSubscription = InferSelectModel<typeof feedsTable>;
 
-// TODO: add articles table
-// export const articlesTable = pgTable("articles", {
-//     id: uuid("id").primaryKey().defaultRandom(),
+export const articlesTable = pgTable(
+  "articles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    feedId: uuid("feedId")
+      .notNull()
+      .references(() => feedsTable.id, { onDelete: "cascade" }),
 
-// });
+    title: text("title").notNull(),
+    url: text("url").notNull(),
+    description: text("description"),
+    content: text("content"),
+    guid: text("guid"),
+    author: text("author"),
+    publishedAt: timestamp("publishedAt", { withTimezone: true }),
+
+    createdAt: timestamp("createdAt", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updatedAt", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    // Same feed cannot have multiple articles with the same guid or url
+    uniqueIndex("articles_feed_guid_unique_idx").on(t.feedId, t.guid),
+    uniqueIndex("articles_feed_url_unique_idx").on(t.feedId, t.url),
+  ],
+);
+
+export type Article = InferSelectModel<typeof articlesTable>;
