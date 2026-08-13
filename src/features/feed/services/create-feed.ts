@@ -5,6 +5,7 @@ import { feedsTable } from "@/db/schema";
 import { fetchFeed } from "@/features/feed/lib/fetch-feed";
 import { normalizeFeed } from "@/features/feed/lib/normalize-feed";
 import { normalizeFeedUrl } from "@/features/feed/lib/normalize-feed-url";
+import { insertArticles } from "@/features/feed/services/insert-articles";
 
 const findFeedByUrl = async (feedUrl: string) => {
   const existing = await db
@@ -41,13 +42,26 @@ export async function createFeed(url: string) {
 
   const normalizedFeed = normalizeFeed(feed, normalizedResolvedUrl);
 
-  const [createdFeed] = await db
-    .insert(feedsTable)
-    .values(normalizedFeed)
-    .returning();
+  return await db.transaction(async (tx) => {
+    // Insert the feed into the feeds table
+    const [createdFeed] = await tx
+      .insert(feedsTable)
+      .values(normalizedFeed)
+      .returning();
 
-  return {
-    type: "created" as const,
-    feed: createdFeed,
-  };
+    // Insert articles into the articles table
+    const insertedArticles = await insertArticles(
+      tx,
+      createdFeed.id,
+      normalizedFeed.articles,
+    );
+
+    return {
+      type: "created" as const,
+      feed: {
+        ...createdFeed,
+        articles: insertedArticles,
+      },
+    };
+  });
 }

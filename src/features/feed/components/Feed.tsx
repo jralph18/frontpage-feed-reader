@@ -1,20 +1,22 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { toast } from "sonner";
+
 import FeedCard from "@/features/feed/components/FeedCard";
-import { FeedSubscription } from "@/db/schema";
 import Portal from "@/components/Portal";
 import EditFeedDialog from "@/features/feed/components/EditFeedDialog";
 import DeleteFeedDialog from "@/features/feed/components/DeleteFeedDialog";
-import { toast } from "sonner";
 import { getDefaultErrorMessage } from "@/features/feed/lib/errors";
 import { ApiError } from "@/features/feed/lib/errors";
 
-const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
-  const [feeds, setFeeds] = useState<FeedSubscription[]>(() => initialFeeds);
+import type { FeedWithArticles } from "@/features/feed/types/feed";
+
+const Feed = ({ initialFeeds }: { initialFeeds: FeedWithArticles[] }) => {
+  const [feeds, setFeeds] = useState<FeedWithArticles[]>(() => initialFeeds);
   const [urlInput, setUrlInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [targetFeed, setTargetFeed] = useState<FeedSubscription | null>(null);
+  const [targetFeed, setTargetFeed] = useState<FeedWithArticles | null>(null);
   const [activeDialog, setActiveDialog] = useState<"edit" | "delete" | null>(
     null,
   );
@@ -50,7 +52,7 @@ const Feed = ({ initialFeeds }: { initialFeeds: FeedSubscription[] }) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ feedUrl: urlInput }),
       });
-      console.log(res);
+
       if (!res.ok) {
         throw new ApiError(res.status, `HTTP error! Status: ${res.status}`);
       }

@@ -1,4 +1,4 @@
-import { FeedSubscription } from "@/db/schema";
+import type { FeedSubscription, Article } from "@/db/schema";
 
 export const FEED_CATEGORIES = [
   "Frontend",
@@ -26,7 +26,6 @@ export const feedColorVariants: Record<FeedCategory, string> = {
   Uncategorized: "bg-gray-200 text-gray-800",
 };
 export type FeedHealthStatus = "active" | "stale" | "error";
-export type Feed = FeedSubscription;
 
 //
 export type NormalizedArticle = {
@@ -52,4 +51,8 @@ export type NormalizedFeed = {
   icon?: string;
   lastUpdatedAt?: Date | null;
   articles: NormalizedArticle[];
+};
+
+export type FeedWithArticles = FeedSubscription & {
+  articles: Article[];
 };
