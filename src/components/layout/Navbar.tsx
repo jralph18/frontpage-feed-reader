@@ -26,14 +26,22 @@ const Navbar = () => {
           </div>
           <div>
             <a
-              href="/feed"
+              href="/dashboard"
               className={`px-3 py-2 rounded-lg ${
-                pathname.startsWith("/feed")
+                pathname === "/dashboard" ? selectedClasses : unselectedClasses
+              }`}
+            >
+              Home
+            </a>
+            <a
+              href="/dashboard/feed"
+              className={`px-3 py-2 rounded-lg ${
+                pathname.startsWith("/dashboard/feed")
                   ? selectedClasses
                   : unselectedClasses
               }`}
             >
-              Feed
+              Feeds
             </a>
             <a
               href="/digest"
