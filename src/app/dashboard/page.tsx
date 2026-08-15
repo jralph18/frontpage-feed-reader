@@ -2,12 +2,12 @@ import { getTimelineArticles } from "@/features/timeline/services/get-timeline-a
 import Timeline from "@/features/timeline/components/Timeline";
 
 export default async function Home() {
-  let articles = await getTimelineArticles({ limit: 50 });
+  const { articles, cursor } = await getTimelineArticles({ limit: 10 });
   return (
-    <div className="flex h-screen">
+    <div className="flex h-screen w-full">
       <main className="flex h-full flex-1 ml-(--sidebar-width)">
         <div className="flex flex-1 bg-bg-primary text-text-primary">
-          <Timeline articles={articles} />
+          <Timeline initialArticles={articles} initialCursor={cursor} />
         </div>
       </main>
     </div>
