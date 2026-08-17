@@ -1,14 +1,3 @@
-export class ApiError extends Error {
-  statusCode: number;
-  stack?: string | undefined;
-
-  constructor(statusCode: number, message: string) {
-    super(message);
-    this.statusCode = statusCode;
-    Error.captureStackTrace(this, this.constructor);
-  }
-}
-
 export class InvalidFeedError extends Error {
   constructor(message = "URL does not point to a valid RSS or Atom feed") {
     super(message);

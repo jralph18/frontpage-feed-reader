@@ -8,7 +8,7 @@ import Portal from "@/components/Portal";
 import EditFeedDialog from "@/features/feed/components/EditFeedDialog";
 import DeleteFeedDialog from "@/features/feed/components/DeleteFeedDialog";
 import { getDefaultErrorMessage } from "@/features/feed/lib/errors";
-import { ApiError } from "@/features/feed/lib/errors";
+import { ApiError } from "@/lib/errors";
 
 import type { FeedWithArticles } from "@/features/feed/types/feed";
 
