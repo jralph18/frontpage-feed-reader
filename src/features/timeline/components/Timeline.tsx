@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 
 interface TimelineProps {
   initialArticles: TimelineArticle[];
-  initialCursor?: string;
+  initialCursor: string | null;
 }
 
 const NUMBER_OF_ARTICLES_TO_FETCH = 20;
@@ -19,7 +19,7 @@ type LoadingState = "none" | "loading" | "error";
 
 const Timeline = ({ initialArticles = [], initialCursor }: TimelineProps) => {
   const [articles, setArticles] = useState<TimelineArticle[]>(initialArticles);
-  const [cursor, setCursor] = useState<string | undefined>(initialCursor);
+  const [cursor, setCursor] = useState<string | null>(initialCursor);
   const { ref, inView } = useInView({
     rootMargin: "200px",
   });
